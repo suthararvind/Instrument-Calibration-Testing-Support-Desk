@@ -19,8 +19,8 @@ export function HubProvider({ children }) {
     const isLoggedIn = !!user;
 
     const connectionRef = useRef(null);
-    const joinedRef = useRef(new Set());   
-    const listenersRef = useRef({});       
+    const joinedRef = useRef(new Set());
+    const listenersRef = useRef({});
 
     const latest = useRef({});
     useEffect(() => {
@@ -94,12 +94,27 @@ export function HubProvider({ children }) {
 
         connection.onreconnected(rejoinAll);
 
-        connection
-            .start()
-            .then(rejoinAll)
-            .catch((err) => {
-                if (!stopped) console.error('SignalR error:', err);
-            });
+        //connection
+        //    .start()
+        //    .then(rejoinAll)
+        //    .catch((err) => {
+        //        if (!stopped) console.error('SignalR error:', err);
+        //    });
+
+        const startWithRetry = async () => {
+            while (!stopped) {
+                try {
+                    await connection.start();
+                    await rejoinAll();
+                    return;
+                } catch (err) {
+                    if (stopped) return;
+                    console.warn('SignalR start failed, retrying in 5s...', err);
+                    await new Promise((resolve) => setTimeout(resolve, 5000));
+                }
+            }
+        };
+        startWithRetry();
 
         return () => {
             stopped = true;

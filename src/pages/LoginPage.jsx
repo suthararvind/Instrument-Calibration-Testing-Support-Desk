@@ -32,6 +32,10 @@ export default function LoginPage() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        fetch(`${import.meta.env.VITE_API_URL}/health`).catch(() => { });
+    }, []);
+
     if (user) return <Navigate to="/tickets" replace />;
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
