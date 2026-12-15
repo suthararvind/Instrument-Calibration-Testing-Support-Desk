@@ -34,7 +34,12 @@ export function HubProvider({ children }) {
             .withUrl(`${import.meta.env.VITE_API_URL}/hubs/tickets`, {
                 accessTokenFactory: () => localStorage.getItem('token'),
             })
-            .withAutomaticReconnect()
+            //.withAutomaticReconnect()
+
+            .withAutomaticReconnect({
+                nextRetryDelayInMilliseconds: (ctx) => Math.min(2000 * (ctx.previousRetryCount + 1), 15000),
+            })
+
             .build();
 
         connectionRef.current = connection;
