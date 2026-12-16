@@ -11,7 +11,7 @@ import { useToast } from './ToastContext';
 
 const HubContext = createContext(null);
 
-const truncate = (text, max = 80) => (text.length > max ? `${text.slice(0, max)}…` : text);
+const truncate = (text, max = 80) => (text.length > max ? `${text.slice(0, max)}...` : text);
 const humanize = (status) => status.replace(/([a-z])([A-Z])/g, '$1 $2'); // InProgress -> In Progress
 
 export function HubProvider({ children }) {
